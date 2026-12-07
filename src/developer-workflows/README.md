@@ -98,6 +98,11 @@ For when the current test server with be switched to be the production server, t
 
 * Provide the DNS switch or rather redirect from current to new and merge the Guidelines branch as described and the other points listed by Duncan.
 
+* **Follow-ups (non-blocking):** after one stable release and round of testing you can retire the deprecated legacy title-oracle path and run the final `expanded` `collection.xconf` cleanup; bulk RDF regeneration (`data2rdf.xsl`) remains on its own schedule. @Claudius please rebase your Betmas PR. It should be green, once it is merged I leave it to you how / when you want to handle the RDF cleanup.
+
+* **Retire deprecated gitsync** should not go live on the new instance.
+
+* **merge `guidelinesApp#6` and switch to `master` (`BetMas#265`) . Once the App PR is merged, guidelines will stop working on betamasaheft.eu<http://betamasaheft.eu> <http://betamasaheft.eu/> because of the active gitsync. This is a coordination and timing task, the code is ready and tested.
 
 > What is below was valid:
 * Get the latest id-s for all the document types, from [https://betamasaheft.eu:8080/exist/apps/expanded](https://betamasaheft.eu:8080/exist/apps/expanded) and update the counters of the `betmas-id-manager` service.
