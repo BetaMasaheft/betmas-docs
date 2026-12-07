@@ -16,6 +16,29 @@ rm -rf /var/cache/nginx/*
 * Delete the terminal by pressing the `Delete` button.
 
 
+## Synchronize the top items of the bibliography from zotero.org to local machine
+
+The scope of this workflow is to create a Git repository for the bibliography.
+
+* Install Zotero on the local machine (see [Installation Instructions](https://zotero.org/support/installation)).
+
+* In order to use [Zotero Local API](https://zotero.org/support/dev/web_api/v3/local_api), enable it in Zotero’s preferences (Settings → Advanced → "Allow other applications on this computer to communicate with Zotero").
+
+* To export the top level items, run the below shell instruction. As it is written in Zotero documentation, the "[r]esults are not paginated by default. The local API will return the full set of matching objects in one response, since nothing has to be transferred over the network.". The output format is JSON, as the export to TEI format is done with errors (keep Zotero opem while doing this export).
+```shell
+curl -o ./data/top-items.json http://localhost:23119/api/groups/358366/items/top
+
+curl -o ./data/top-items.xml http://localhost:23119/api/groups/358366/items/top?format=tei
+
+
+```
+
+* Convert the top items from JSON format to TEI format, by using [jaq](https://github.com/01mf02/jaq), with the following command:
+```shell
+
+```
+
+
 ## How to synchronize eXist-db collections to Git repositories
 
 * Clone the Git repository in a convenient folder, let us say to `/home/claudius/_sync/DillmannData`.
@@ -63,6 +86,20 @@ git clean -df && git checkout -- .
 
 For when the current test server with be switched to be the production server, the following steps are to be taken (during switching, the current production server has not to be used by editors):
 
+* Proper testing of the latest post-debake version, NOT RUNNING CURRENTLY, checked also by pulling the latest image in localhost.
+
+* Making sure that the images are served.
+
+* Making sure RDF is served and SPARQL delivers search results from Fuseki or whatever service is deployed.
+
+* Daily automatic builds as described here https://github.com/BetaMasaheft/BetMas/issues/196 so that no manual intervention is needed to ensure that the most recent data is served – scheduling has not been implemented yet.
+
+* Once all is 100% working at the new instance COMPARE ALL expanded/REPO/new directories to make sure all recently created records in the app on prod also exist on github.
+
+* Provide the DNS switch or rather redirect from current to new and merge the Guidelines branch as described and the other points listed by Duncan.
+
+
+> What is below was valid:
 * Get the latest id-s for all the document types, from [https://betamasaheft.eu:8080/exist/apps/expanded](https://betamasaheft.eu:8080/exist/apps/expanded) and update the counters of the `betmas-id-manager` service.
 
 * Get the latest user accounts and groups, by using the following XQuery script (the script was provided by Martin and updated by me to archive also the user groups), and add them to the `eXist-db` service (these XML files should never be modified by hand):
@@ -470,4 +507,21 @@ The BetaMasaHeft web application geatures the follwing combined indexes:
 
 * **Manuscripts**, which presents the manuscriots by holding institutions, [https://betamasaheft.eu/manuscripts/browse](https://betamasaheft.eu/manuscripts/browse).
 
-* 
+
+# Titus font
+
+* [allDillmann.xql](https://github.com/BetaMasaheft/Dillmann/blob/master/modules/allDillmann.xql), used for:
+  
+  * tei:foreign/@xml:lang = 'he', with writing mode "rl".
+
+  * tei:foreign/@xml:lang = 'syr', with writing mode "rl".
+
+  * tei:foreign/@xml:lang = 'cop'.
+
+* [PDF.xql](https://github.com/BetaMasaheft/makepdf/blob/main/PDF.xql), used for:
+  
+  * tei:foreign/@xml:lang = 'he', with writing mode "rl".
+
+  * tei:foreign/@xml:lang = 'syr', with writing mode "rl".
+
+  * tei:foreign/@xml:lang = 'cop'.
