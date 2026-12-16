@@ -146,7 +146,18 @@ let $groups-zip :=
 * ??Enable the webhooks.
 
 
-### Set up a virtual machine
+## Interact with an eXist running container
+
+```shell
+# Using java syntax on a running eXist-db instances
+docker exec exist java org.exist.start.Main client --no-gui --xpath "system:get-version()"
+
+# Interacting with the JVM
+docker exec exist java -version
+```
+
+
+## Set up a virtual machine
 
 Tje configuration files are as follows: [Nginx](https://github.com/BetaMasaheft/jinntec/tree/main/nginx), and  [eXist-db](https://github.com/BetaMasaheft/jinntec/blob/main/etc/conf.xml).
 
