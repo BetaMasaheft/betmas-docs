@@ -156,10 +156,45 @@ docker exec exist java org.exist.start.Main client --no-gui --xpath "system:get-
 docker exec exist java -version
 ```
 
+## Pipeline for building
+
+```mermaid
+flowchart LR
+  A["1. re-expand<br/>push_to_main=true"] --> B["expanded/main commit"]
+  B --> C["2. build-data<br/>betmas-data:latest"]
+  C --> D["3. app image<br/>betamasaheft:release-expanded"]
+  D --> E["Komodo pull ~03:00"]
+```
+
+| Step | Workflow | Package / output | Time currently needed|
+|------|----------|------------------|-------------|
+| 0 | [biblio](https://github.com/BetaMasaheft/bibliography/actions/workflows/re-export.yml) | updated EthioStudies.xml | 20 min + 3 hrs | 
+| 1 | [re-expand](https://github.com/BetaMasaheft/expanded/actions/workflows/re-expand.yml) | commit on `expanded/main` (+ notify) | 6 hrs |
+| 2 | [build-data](https://github.com/BetaMasaheft/BetMas/actions/workflows/build-data.yml) | `ghcr.io/betamasaheft/betmas-data` | 4 hrs |
+| 3 | [docker-build](https://github.com/BetaMasaheft/BetMas/actions/workflows/docker-build.yml) | `ghcr.io/betamasaheft/betamasaheft` (`release-expanded`) | 45 min |
+|  |  |  | 11 hrs |
+
+Infra pulls **`betamasaheft`**, not `betmas-data` alone. A new data base does **not** publish a new app package by itself — after data finishes, either something lands on BetMas `master` (Format Check → app build) or dispatch the app workflow manually.
+
+## Operator checklist
+
+1. Dispatch re-expand from **`main`**, collection empty.
+2. Tick **push_to_main** (commit). Leave `allow_partial_assemble` / `missing_only` off.
+3. Wait for a new commit on [expanded/main](https://github.com/BetaMasaheft/expanded/commits/main/).
+4. Watch build-data start (`expanded-updated`).
+5. When green, confirm a new **`betamasaheft`** package (manual app dispatch if none started).
+6. Next 03:00 pull picks it up. End-to-end is usually several hours.
+
+## Checkboxes
+
+- **push_to_main** — required for commit + data rebuild. Off = dry-run only.
+- **force** — re-expand every shard even when `provenance.json` already matches image pins. Still expands **from the app image**, not live GitHub TEI. Ignore for a normal refresh. Ignored if `collection` is set.
+- **missing_only** — only absent directories. **allow_partial_assemble** — dry-run/recovery; blocks push. **collection** — pilot one path.
+
 
 ## Set up a virtual machine
 
-Tje configuration files are as follows: [Nginx](https://github.com/BetaMasaheft/jinntec/tree/main/nginx), and  [eXist-db](https://github.com/BetaMasaheft/jinntec/blob/main/etc/conf.xml).
+The configuration files are as follows: [Nginx](https://github.com/BetaMasaheft/jinntec/tree/main/nginx), and  [eXist-db](https://github.com/BetaMasaheft/jinntec/blob/main/etc/conf.xml).
 
 Ideally, all the software needed is installed as Docker containers.
 
